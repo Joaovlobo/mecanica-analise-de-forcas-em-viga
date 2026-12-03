@@ -13,6 +13,8 @@ async function iniciarPython() {
   }));
   python.runPython(`
 import json
+import sys
+sys.path.insert(0, "/")
 from mecanica.analisador import analisar_entrada
 
 def analisar_no_navegador(entrada):
