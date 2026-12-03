@@ -1,5 +1,7 @@
 # Análise de flexão de uma viga com balanço
 
+[Acessar a calculadora no GitHub Pages](https://joaovlobo.github.io/mecanica-analise-de-forcas-em-viga/)
+
 Ferramenta interativa do trabalho final de Mecânica dos Sólidos da UFC. A prancha mostra o esquema carregado, as reações de apoio, os diagramas de cortante e momento e a distribuição de tensão normal na seção crítica.
 
 Os exercícios de validação seguem o Tema 6, com ponta livre em $x=0$, rolete A no interior e pino B na extremidade direita. A calculadora também aceita balanço à direita e posições livres. [Esquema do Tema 6](images/tema.png).
