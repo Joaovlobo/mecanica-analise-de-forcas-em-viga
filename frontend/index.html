@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Reações de apoio, diagramas de esforços e tensão de flexão em uma viga isostática com balanço sob cargas concentradas e distribuídas.">
+  <title>Viga isostática com balanço · Mecânica dos Sólidos</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="cabecalho">
+    <div class="marca" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M5 17h34v5H5zM39 22l-5 10h10zM12 32h14m6 0h14M7 10h32m-32-2v4m32-4v4"/>
+        <circle cx="19" cy="27" r="5"/>
+      </svg>
+    </div>
+    <div>
+      <p class="sobretitulo">Mecânica dos Sólidos</p>
+      <h1>Viga isostática com balanço</h1>
+      <p class="subtitulo">Análise estrutural sob cargas concentradas e distribuídas</p>
+    </div>
+  </header>
+
+  <main class="bancada">
+    <section class="painel aprendizado" aria-labelledby="titulo-aprendizado">
+      <div class="aprendizado-topo">
+        <div>
+          <h2 id="titulo-aprendizado">Como uma viga com balanço trabalha?</h2>
+          <p>Entenda o que os apoios fazem, o que aparece ao cortar a viga e como os diagramas revelam a seção mais solicitada.</p>
+        </div>
+        <a href="#calculadora">Ir para a calculadora <span aria-hidden="true">↓</span></a>
+      </div>
+
+      <div class="revisao-abas" role="tablist" aria-label="Conceitos da revisão">
+        <button type="button" id="aba-equilibrio" role="tab" aria-selected="true" aria-controls="revisao-equilibrio">Viga e apoios</button>
+        <button type="button" id="aba-cortante" role="tab" aria-selected="false" aria-controls="revisao-cortante" tabindex="-1">Força cortante <span>V</span></button>
+        <button type="button" id="aba-momento" role="tab" aria-selected="false" aria-controls="revisao-momento" tabindex="-1">Momento fletor <span>M</span></button>
+        <button type="button" id="aba-flexao" role="tab" aria-selected="false" aria-controls="revisao-flexao" tabindex="-1">Tensão normal <span>σ</span></button>
+      </div>
+
+      <section class="revisao-etapa" id="revisao-equilibrio" role="tabpanel" aria-labelledby="aba-equilibrio" tabindex="0">
+        <div class="revisao-visual" data-demonstracao>
+          <h3>Da estrutura ao diagrama de corpo livre</h3>
+          <svg id="visual-apoios" viewBox="0 0 500 210" role="img" aria-label="Viga com duas cargas concentradas. O trecho que passa do rolete A até a ponta livre é o balanço. O trecho entre o rolete A e o pino B é o vão.">
+            <path d="M37 93H450v15H37Z" class="traco"/>
+            <path d="M37 93H178v15H37Z" class="revisao-balanco"/>
+            <path d="M94 38v51m-5-8 5 8 5-8M325 38v51m-5-8 5 8 5-8" class="carga-svg" fill="none"/>
+            <path d="M37 151v24m141-24v24m272-24v24M37 163H450" class="eixo"/>
+            <g class="texto-svg" text-anchor="middle">
+              <text x="94" y="28" class="positivo">P₁</text><text x="325" y="28" class="positivo">P₂</text>
+              <text x="107" y="197" class="info">Balanço</text><text x="314" y="197">Vão entre apoios</text>
+            </g>
+            <g data-quadro="inicial">
+              <circle cx="178" cy="119" r="11" class="traco apoio-svg"/>
+              <path d="M450 108l-15 22h30Z" class="traco apoio-svg"/>
+              <circle cx="450" cy="116" r="2.5" class="traco"/>
+              <path d="M158 130h40m232 0h40" class="traco"/>
+              <g class="texto-svg" text-anchor="middle">
+                <text x="39" y="130" text-anchor="start" class="suave">Ponta livre</text>
+                <text x="178" y="82" class="info">A</text><text x="450" y="82" class="info">B</text>
+              </g>
+            </g>
+            <g data-quadro="alternativo" hidden>
+              <path d="M178 146v-34m-5 8 5-8 5 8M450 146v-34m-5 8 5-8 5 8m0-20h33m-8-5 8 5-8 5" class="reacao-svg" fill="none"/>
+              <g class="texto-svg" text-anchor="middle">
+                <text x="158" y="143" class="info">R<tspan baseline-shift="sub" font-size="12">Ay</tspan></text>
+                <text x="425" y="143" class="info">R<tspan baseline-shift="sub" font-size="12">By</tspan></text>
+                <text x="470" y="83" class="info">R<tspan baseline-shift="sub" font-size="12">Bx</tspan></text>
+              </g>
+            </g>
+          </svg>
+          <div class="revisao-controle">
+            <button type="button" data-alternar-revisao aria-controls="visual-apoios" aria-pressed="false" data-descricao-alternativa="Diagrama de corpo livre com duas cargas para baixo, uma reação vertical em A e reações vertical e horizontal em B.">Exibir reações no DCL</button>
+          </div>
+          <p data-quadro="inicial"><strong>O balanço é o trecho além do apoio.</strong> A ponta é livre. No esquema, o rolete A reage na vertical e o pino B pode reagir tanto na vertical quanto na horizontal.</p>
+          <p data-quadro="alternativo" hidden><strong>No diagrama de corpo livre (DCL)</strong>, substituímos os apoios pelas forças que eles exercem. As setas mostram os sentidos admitidos antes do cálculo.</p>
+        </div>
+
+        <div class="revisao-roteiro">
+          <h3>O que procuramos na análise?</h3>
+          <dl class="revisao-objetivos">
+            <div><dt>Reações de apoio</dt><dd>Quais forças os apoios exercem para manter a viga em equilíbrio?</dd></div>
+            <div><dt>Força cortante e momento fletor</dt><dd>Que força e que momento uma parte da viga transmite à outra em cada seção?</dd></div>
+            <div><dt>Seção crítica à flexão</dt><dd>Onde aparece a maior tensão normal e quais fibras ficam tracionadas ou comprimidas?</dd></div>
+          </dl>
+          <div class="equacoes">
+            <math display="block"><semantics>
+              <mrow><mo>∑</mo><msub><mi>F</mi><mi>x</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="0.5em"/><mo>∑</mo><msub><mi>F</mi><mi>y</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="0.5em"/><mo>∑</mo><mi>M</mi><mo>=</mo><mn>0</mn></mrow>
+              <annotation encoding="application/x-tex">\sum F_x=0,\quad\sum F_y=0,\quad\sum M=0</annotation>
+            </semantics></math>
+          </div>
+          <p><strong>Por que é isostática?</strong> As três reações podem ser encontradas pelas três equações de equilíbrio. Com cargas apenas verticais, a reação horizontal em B vale zero. Tomar momentos em um apoio permite calcular a reação vertical do outro.</p>
+        </div>
+      </section>
+
+      <section class="revisao-etapa" id="revisao-cortante" role="tabpanel" aria-labelledby="aba-cortante" tabindex="0" hidden>
+        <div class="revisao-visual" data-demonstracao>
+          <h3>Forças paralelas às faces do corte</h3>
+          <svg id="visual-cortante" viewBox="0 0 500 209" role="img" aria-label="Duas partes da viga separadas por um corte imaginário. No sentido positivo, a força cortante aponta para baixo na face da parte esquerda e para cima na face da parte direita.">
+            <path d="M38 66H226V112H38Z M274 66H462V112H274Z" class="revisao-viga"/>
+            <path d="M226 66v46m48-46v46" class="revisao-face"/>
+            <path d="M250 36v111" class="auxiliar"/>
+            <text x="250" y="26" text-anchor="middle" class="texto-svg suave">Corte imaginário</text>
+            <defs>
+              <path id="seta-cortante-revisao" d="M0 0v63m-6-9 6 9 6-9" class="reacao-svg" fill="none"/>
+            </defs>
+            <g data-quadro="inicial">
+              <use href="#seta-cortante-revisao" transform="translate(211 57)"/>
+              <use href="#seta-cortante-revisao" transform="translate(289 120) rotate(180)"/>
+              <text x="250" y="144" text-anchor="middle" class="texto-svg info">V positivo</text>
+            </g>
+            <g data-quadro="alternativo" hidden>
+              <use href="#seta-cortante-revisao" transform="translate(211 120) rotate(180)"/>
+              <use href="#seta-cortante-revisao" transform="translate(289 57)"/>
+              <text x="250" y="144" text-anchor="middle" class="texto-svg info">V negativo</text>
+            </g>
+            <g class="texto-svg" text-anchor="middle">
+              <text x="128" y="179">Parte esquerda</text>
+              <text x="372" y="179">Parte direita</text>
+            </g>
+          </svg>
+          <div class="revisao-controle">
+            <button type="button" data-alternar-revisao aria-controls="visual-cortante" aria-pressed="false" data-descricao-alternativa="Cortante negativo. A força cortante aponta para cima na face da parte esquerda e para baixo na face da parte direita.">Alternar o sinal de V</button>
+          </div>
+          <p data-quadro="inicial"><strong>Convenção de cortante positivo.</strong> Para baixo na face da parte esquerda e para cima na face da parte direita.</p>
+          <p data-quadro="alternativo" hidden><strong>Quando o cortante dá negativo</strong>, inverta as duas setas. As forças nas faces continuam iguais em módulo e opostas em sentido.</p>
+        </div>
+
+        <div class="revisao-roteiro">
+          <h3>O que é a força cortante?</h3>
+          <p>É a força interna transversal ao eixo da viga. Ela aparece quando as cargas tendem a fazer duas partes vizinhas deslizarem uma em relação à outra. É a resultante das tensões de cisalhamento na seção, medida em kN. Para calculá-la, isole a parte esquerda e some as forças verticais externas, com o sentido para cima positivo.</p>
+          <div class="equacoes">
+            <math display="block"><semantics>
+              <mrow>
+                <mrow><mi>V</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow>
+                <mo>=</mo><munder><mo>∑</mo><mtext>à esquerda do corte</mtext></munder><msub><mi>F</mi><mi>y</mi></msub>
+              </mrow>
+              <annotation encoding="application/x-tex">V(x)=\sum_{\text{à esquerda do corte}} F_y</annotation>
+            </semantics></math>
+          </div>
+          <div class="revisao-diagrama">
+            <svg viewBox="0 0 300 110" role="img" aria-label="Diagrama qualitativo de cortante. Ao cruzar uma carga para baixo, a linha sofre um salto vertical para baixo e volta a ser horizontal.">
+              <path d="M32 58H278M37 90V14" class="eixo"/>
+              <path d="M37 34H149V81H262" class="ciano"/>
+              <path d="M149 20v11" class="auxiliar"/>
+              <text x="149" y="16" text-anchor="middle" class="texto-svg positivo">Carga para baixo</text>
+              <text x="23" y="25" class="texto-svg info">V</text>
+              <text x="281" y="63" class="texto-svg suave">x</text>
+            </svg>
+            <p><strong>Diagrama de esforço cortante (DEC).</strong> Uma força pontual provoca um salto em <var>V</var>. Sem carga distribuída, <var>V</var> é constante no trecho. Sob carga uniforme para baixo, o cortante decresce em linha reta com inclinação −<var>w</var>.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="revisao-etapa" id="revisao-momento" role="tabpanel" aria-labelledby="aba-momento" tabindex="0" hidden>
+        <div class="revisao-visual" data-demonstracao>
+          <h3>O momento tende a curvar a viga</h3>
+          <svg id="visual-momento" viewBox="0 0 500 243" role="img" aria-label="Momentos de sentidos opostos nas duas faces do corte. O momento positivo, anti-horário na face da parte esquerda, produz concavidade para cima.">
+            <path d="M38 61H226V103H38Z M274 61H462V103H274Z" class="revisao-viga"/>
+            <path d="M226 61v42m48-42v42" class="revisao-face"/>
+            <path d="M250 30v99" class="auxiliar"/>
+            <text x="250" y="22" text-anchor="middle" class="texto-svg suave">Corte imaginário</text>
+            <defs>
+              <path id="arco-momento-revisao" d="M219 72C212 47 182 41 164 58C145 77 155 107 177 111m-8-7 8 7-10 4" class="carga-svg" fill="none"/>
+            </defs>
+            <g data-quadro="inicial">
+              <use href="#arco-momento-revisao"/>
+              <use href="#arco-momento-revisao" transform="translate(500 0) scale(-1 1)"/>
+              <path d="M70 161Q250 236 430 161" class="revisao-curva"/>
+              <text x="250" y="145" text-anchor="middle" class="texto-svg positivo">M positivo</text>
+              <text x="250" y="226" text-anchor="middle" class="texto-svg">Concavidade para cima</text>
+            </g>
+            <g data-quadro="alternativo" hidden>
+              <use href="#arco-momento-revisao" transform="translate(374 0) scale(-1 1)"/>
+              <use href="#arco-momento-revisao" transform="translate(126 0)"/>
+              <path d="M70 204Q250 129 430 204" class="revisao-curva"/>
+              <text x="250" y="145" text-anchor="middle" class="texto-svg positivo">M negativo</text>
+              <text x="250" y="226" text-anchor="middle" class="texto-svg">Concavidade para baixo</text>
+            </g>
+          </svg>
+          <div class="revisao-controle">
+            <button type="button" data-alternar-revisao aria-controls="visual-momento" aria-pressed="false" data-descricao-alternativa="Momento negativo, horário na face da parte esquerda. A viga apresenta concavidade para baixo.">Alternar o sinal de M</button>
+          </div>
+          <p data-quadro="inicial"><strong>Momento positivo.</strong> A curvatura encurta as fibras superiores e alonga as inferiores. As setas curvas representam os momentos internos nas duas faces.</p>
+          <p data-quadro="alternativo" hidden><strong>Momento negativo.</strong> A curvatura se inverte. As fibras superiores alongam e as inferiores encurtam.</p>
+        </div>
+
+        <div class="revisao-roteiro">
+          <h3>O que é o momento fletor?</h3>
+          <p>É o efeito de rotação transmitido numa seção e associado à flexão da viga. Uma força produz momento em torno do corte pelo produto da força pela distância perpendicular até sua linha de ação. Para a mesma força, aumentar esse braço aumenta o módulo do momento. Medimos <var>M</var> em kN·m.</p>
+          <div class="equacoes">
+            <math display="block"><semantics>
+              <mrow>
+                <mrow><mo form="prefix" stretchy="false">|</mo><msub><mi>M</mi><mi>F</mi></msub><mo form="postfix" stretchy="false">|</mo></mrow>
+                <mo>=</mo><mi>F</mi><mi>d</mi><mo>,</mo><mspace width="0.6em"/>
+                <mfrac><mrow><mi>d</mi><mi>M</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mi>V</mi>
+              </mrow>
+              <annotation encoding="application/x-tex">|M_F|=Fd,\quad\frac{dM}{dx}=V</annotation>
+            </semantics></math>
+          </div>
+          <div class="revisao-diagrama">
+            <svg viewBox="0 0 300 110" role="img" aria-label="Diagrama qualitativo de momento: sobe onde o cortante é positivo, fica horizontal onde o cortante é nulo e desce onde ele é negativo.">
+              <path d="M32 72H278M37 94V14" class="eixo"/>
+              <path d="M37 72L109 33H186L263 72" class="carga-svg" fill="none"/>
+              <g class="texto-svg" text-anchor="middle">
+                <text x="29" y="23" class="positivo">M</text>
+                <text x="72" y="91" class="suave">V &gt; 0</text>
+                <text x="148" y="91" class="suave">V = 0</text>
+                <text x="223" y="91" class="suave">V &lt; 0</text>
+                <text x="285" y="77" class="suave">x</text>
+              </g>
+            </svg>
+            <p><strong>Diagrama de momento fletor (DMF).</strong> A inclinação do diagrama é o cortante. Sob carga uniforme, <var>M</var> é parabólico e pode ter um extremo onde <var>V</var> passa por zero. Um salto de sinal em <var>V</var> também pode gerar um extremo.</p>
+          </div>
+          <p><strong>No balanço.</strong> Cargas para baixo no trecho livre produzem momento negativo sobre o apoio vizinho. A viga continua sobre o rolete, então pode existir momento interno ali mesmo sem um binário de reação no apoio.</p>
+        </div>
+      </section>
+
+      <section class="revisao-etapa" id="revisao-flexao" role="tabpanel" aria-labelledby="aba-flexao" tabindex="0" hidden>
+        <div class="revisao-visual">
+          <h3>Quais fibras são mais solicitadas?</h3>
+          <svg viewBox="0 0 500 220" role="img" aria-label="Distribuições de tensão normal. Para momento positivo, compressão no topo e tração embaixo. Para momento negativo, tração no topo e compressão embaixo. Na linha neutra a tensão normal é zero.">
+            <path d="M128 66v100m244-100v100" class="eixo"/>
+            <path d="M36 116h184m60 0h184" class="auxiliar"/>
+            <path d="M128 116V66H76Z M372 116v50h-52Z" fill="#ff858550" stroke="#ff8585"/>
+            <path d="M128 116v50h52Z M372 116V66h52Z" fill="#ffb70347" stroke="#ffb703"/>
+            <g class="texto-svg" text-anchor="middle">
+              <text x="128" y="25" class="info">M positivo</text><text x="372" y="25" class="info">M negativo</text>
+              <text x="82" y="53" class="negativo">Compressão</text><text x="419" y="53" class="positivo">Tração</text>
+              <text x="177" y="189" class="positivo">Tração</text><text x="326" y="189" class="negativo">Compressão</text>
+              <text x="248" y="121" class="suave">LN</text>
+            </g>
+          </svg>
+          <p><strong>Na linha neutra (LN), a tensão normal é zero.</strong> Quanto mais longe dela, maior o módulo da tensão em uma mesma seção. As bordas superior e inferior são as fibras extremas.</p>
+        </div>
+
+        <div class="revisao-roteiro">
+          <h3>Do diagrama à seção crítica</h3>
+          <p>O momento diz quanto a seção está solicitada à flexão. A tensão normal diz como esse efeito se distribui pelo material. Ela depende da posição <var>y</var> da fibra e do momento de inércia <var>I</var> da seção em relação à linha neutra.</p>
+          <div class="equacoes">
+            <math display="block"><semantics>
+              <mrow>
+                <mrow><mi>σ</mi><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo></mrow>
+                <mo>=</mo><mo>−</mo><mfrac><mrow><mi>M</mi><mi>y</mi></mrow><mi>I</mi></mfrac><mo>,</mo><mspace width="0.6em"/>
+                <msub><mrow><mo form="prefix" stretchy="false">|</mo><mi>σ</mi><mo form="postfix" stretchy="false">|</mo></mrow><mtext>máx</mtext></msub>
+                <mo>=</mo><mfrac>
+                  <mrow><msub><mrow><mo form="prefix" stretchy="false">|</mo><mi>M</mi><mo form="postfix" stretchy="false">|</mo></mrow><mtext>máx</mtext></msub><mi>c</mi></mrow><mi>I</mi>
+                </mfrac>
+              </mrow>
+              <annotation encoding="application/x-tex">\sigma(y)=-\frac{My}{I},\quad |\sigma|_{\mathrm{máx}}=\frac{|M|_{\mathrm{máx}}c}{I}</annotation>
+            </semantics></math>
+          </div>
+          <ul class="revisao-lista">
+            <li>Para uma seção constante e simétrica, localize no DMF o maior <strong>módulo</strong> de <var>M</var>, seja ele positivo ou negativo.</li>
+            <li>Use <var>c</var> como a distância entre a linha neutra e a fibra extrema. Com <var>y</var> positivo acima da linha neutra, <var>σ</var> positiva indica tração.</li>
+            <li>Use <var>M</var> em N·mm, dimensões em mm e <var>I</var> em mm⁴ para obter <var>σ</var> em MPa. Cada kN·m equivale a 10⁶ N·mm.</li>
+          </ul>
+        </div>
+      </section>
+
+      <details class="aprendizado-extensoes">
+        <summary>Roteiro para resolver no papel</summary>
+        <ol class="revisao-lista">
+          <li><strong>Isole a viga.</strong> Desenhe as cargas e as reações. No equilíbrio global, cada carga uniforme equivale a <var>w</var> vezes o comprimento carregado, aplicada no centro. Tome momentos em um dos apoios e termine com o equilíbrio vertical.</li>
+          <li><strong>Separe os trechos.</strong> Marque apoios, forças pontuais e as duas extremidades de cada carga distribuída. Aplique o equilíbrio em um lado do corte, usando a parcela de carga contida nesse lado.</li>
+          <li><strong>Confira os diagramas.</strong> No DEC, cada salto é igual à força vertical resultante naquele ponto. No DMF, a inclinação é <var>V</var>. Sem binários nas pontas, o momento vale zero nas duas extremidades.</li>
+          <li><strong>Identifique os extremos.</strong> Leia máximos, mínimos e suas posições. Use o maior <var>|M|</var> para calcular a tensão normal máxima da seção constante.</li>
+        </ol>
+      </details>
+    </section>
+
+    <aside class="painel entradas" id="calculadora" tabindex="-1" aria-labelledby="titulo-entradas">
+      <div class="titulo-painel">
+        <h2 id="titulo-entradas">Dados da viga</h2>
+        <p>Edite as entradas para recalcular a prancha.</p>
+      </div>
+      <div class="presets" aria-label="Exercícios de validação">
+        <button type="button" data-preset="0" aria-pressed="false">Exercício 1</button>
+        <button type="button" data-preset="1" aria-pressed="false">Exercício 2</button>
+      </div>
+
+      <form id="entradas" novalidate>
+        <fieldset>
+          <legend>Geometria e apoios</legend>
+          <label for="configuracao" class="campo-configuracao">Configuração dos apoios
+            <select id="configuracao" name="configuracao" aria-describedby="ajuda-apoios">
+              <option value="esquerda" selected>Balanço à esquerda</option>
+              <option value="direita">Balanço à direita</option>
+              <option value="livre">Posições livres</option>
+            </select>
+          </label>
+          <div class="campos">
+            <label for="comprimento">Comprimento L
+              <span class="campo"><input id="comprimento" name="comprimento" type="number" min="0" step="any" aria-describedby="erro-apoios" required><span>m</span></span>
+            </label>
+          </div>
+          <div class="campos posicoes-apoios">
+            <label for="apoio-a">Rolete A
+              <span class="campo"><input id="apoio-a" name="apoio-a" type="number" min="0" step="any" aria-describedby="ajuda-apoios erro-apoios" required><span>m</span></span>
+            </label>
+            <label for="apoio-b">Pino B
+              <span class="campo"><input id="apoio-b" name="apoio-b" type="number" min="0" step="any" aria-describedby="ajuda-apoios erro-apoios" readonly required><span>m</span></span>
+            </label>
+          </div>
+          <p class="ajuda" id="ajuda-apoios">O pino B fica em x = L. Posicione o rolete A no interior da viga.</p>
+          <p class="ajuda erro-apoios" id="erro-apoios" hidden></p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Cargas concentradas ↓</legend>
+          <div id="cargas"></div>
+          <button type="button" id="adicionar" class="adicionar"><span aria-hidden="true">+</span> Adicionar carga</button>
+        </fieldset>
+
+        <fieldset>
+          <legend>Cargas distribuídas ↓</legend>
+          <label for="peso-proprio">Peso próprio por metro
+            <span class="campo"><input id="peso-proprio" type="number" min="0" step="any" value="0" aria-describedby="ajuda-peso erro-distribuidas" required><span>kN/m</span></span>
+          </label>
+          <p class="ajuda" id="ajuda-peso">Aplica-se de 0 a L. Use 0 para desconsiderar.</p>
+          <div id="distribuidas" class="lista-distribuidas"></div>
+          <button type="button" id="adicionar-distribuida" class="adicionar"><span aria-hidden="true">+</span> Adicionar carga w</button>
+          <p class="ajuda erro-entrada" id="erro-distribuidas" hidden></p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Seção transversal</legend>
+          <label for="tipo-secao" class="sr">Geometria da seção transversal</label>
+          <select id="tipo-secao" name="tipo-secao">
+            <option value="quadrada">Quadrada</option>
+            <option value="retangular" selected>Retangular</option>
+            <option value="circular">Circular maciça</option>
+          </select>
+          <div id="dimensoes" class="campos"></div>
+        </fieldset>
+      </form>
+      <p id="status" class="status" role="status">Carregando exercícios…</p>
+    </aside>
+
+    <div class="resultados">
+      <section class="painel carimbo" aria-labelledby="titulo-carimbo">
+        <div class="carimbo-topo">
+          <div>
+            <p class="sobretitulo">Prancha de cálculo</p>
+            <h2 id="titulo-carimbo">Viga com balanço</h2>
+          </div>
+          <span id="secao-ativa"></span>
+        </div>
+        <dl id="resumo" class="resumo"></dl>
+        <dl id="resumo-esforcos" class="resumo-esforcos"></dl>
+      </section>
+
+      <section class="painel diagramas" aria-labelledby="titulo-diagramas">
+        <div class="titulo-painel">
+          <h2 id="titulo-diagramas">Estrutura e esforços internos</h2>
+          <p>Viga, cortante e momento na mesma escala longitudinal.</p>
+        </div>
+        <div class="rolagem" tabindex="0" aria-label="Desenho da viga e diagramas">
+          <figure>
+            <figcaption>Esquema estrutural <span>Cargas P e w · Reações R</span></figcaption>
+            <svg id="viga" role="img" aria-label="Viga, apoios, cargas, reações e cotas"></svg>
+          </figure>
+          <figure>
+            <figcaption>Força cortante <span>V(x) em kN</span></figcaption>
+            <svg id="cortante" role="img" aria-label="Diagrama da força cortante"></svg>
+          </figure>
+          <figure>
+            <figcaption>Momento fletor <span>M(x) em kN·m</span></figcaption>
+            <svg id="momento" role="img" aria-label="Diagrama do momento fletor"></svg>
+          </figure>
+        </div>
+        <dl id="extremos" class="extremos"></dl>
+        <div id="zeros" class="zeros"></div>
+      </section>
+
+      <section class="painel secao" aria-labelledby="titulo-secao">
+        <div class="titulo-painel">
+          <h2 id="titulo-secao">Seção e tensão de flexão</h2>
+          <p>Do momento na seção crítica ao alongamento e ao encurtamento da viga.</p>
+        </div>
+        <div class="seletor-critico" id="seletor-critico" hidden>
+          <label for="caso-critico">Seção crítica exibida</label>
+          <select id="caso-critico"></select>
+        </div>
+        <div class="secao-conteudo">
+          <div class="flexao-vista">
+            <div>
+              <h3>Vista lateral da viga</h3>
+              <p id="efeito-flexao"></p>
+              <p>As ações são ao longo da viga. Setas que se afastam indicam tração. Setas que se aproximam indicam compressão.</p>
+            </div>
+            <svg id="flexao-lateral" role="img" aria-label="Curvatura e ações de tração e compressão"></svg>
+          </div>
+          <div class="flexao-graficos">
+            <figure class="flexao-grafico">
+              <figcaption>Corte transversal</figcaption>
+              <svg id="secao" role="img" aria-label="Corte da viga com fibras extremas e linha neutra"></svg>
+              <p>Imagine linhas de material ao longo da viga. A <strong>fibra superior</strong> passa pela borda de cima e a <strong>inferior</strong>, pela de baixo. São as <strong>fibras extremas</strong> porque ficam mais longe da linha neutra, a uma distância perpendicular <var>c</var>.</p>
+            </figure>
+            <figure class="flexao-grafico">
+              <figcaption>Distribuição de tensão normal</figcaption>
+              <svg id="perfil-flexao" role="img" aria-label="Distribuição de tensão normal por altura"></svg>
+              <p>Leia a tensão <var>σ</var> na escala em MPa. Dentro da mesma escala, setas mais longas indicam tensão maior em módulo. O valor é zero na <strong>linha neutra</strong> e varia linearmente até as fibras extremas.</p>
+            </figure>
+          </div>
+          <dl id="fibras" class="fibras"></dl>
+        </div>
+      </section>
+
+      <details class="painel passos">
+        <summary>Passo a passo dos cálculos</summary>
+        <div id="passos"></div>
+      </details>
+    </div>
+  </main>
+
+  <template id="modelo-carga">
+    <div class="carga">
+      <div class="carga-topo">
+        <strong></strong>
+        <button type="button" class="remover">Remover</button>
+      </div>
+      <div class="campos">
+        <label>Posição x
+          <span class="campo"><input type="number" class="posicao" name="x" data-rotulo="Posição" step="any" required><span>m</span></span>
+        </label>
+        <label>Intensidade P
+          <span class="campo"><input type="number" class="intensidade" name="intensidade" data-rotulo="Intensidade" step="any" required><span>kN</span></span>
+        </label>
+      </div>
+    </div>
+  </template>
+  <template id="modelo-distribuida">
+    <div class="carga carga-distribuida">
+      <div class="carga-topo">
+        <strong></strong>
+        <button type="button" class="remover">Remover</button>
+      </div>
+      <div class="campos">
+        <label>Início
+          <span class="campo"><input type="number" name="inicio" data-rotulo="Início" min="0" step="any" aria-describedby="erro-distribuidas" required><span>m</span></span>
+        </label>
+        <label>Fim
+          <span class="campo"><input type="number" name="fim" data-rotulo="Fim" min="0" step="any" aria-describedby="erro-distribuidas" required><span>m</span></span>
+        </label>
+        <label class="intensidade-distribuida">Intensidade uniforme w
+          <span class="campo"><input type="number" name="intensidade" data-rotulo="Intensidade" min="0" step="any" aria-describedby="erro-distribuidas" required><span>kN/m</span></span>
+        </label>
+      </div>
+    </div>
+  </template>
+</body>
+</html>
