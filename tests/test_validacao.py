@@ -235,7 +235,7 @@ class CasosDeBorda(unittest.TestCase):
         self.assertEqual(resultado["saltos_v"], (2,))
 
     def test_entradas_invalidas(self):
-        for l, a in ((0, 2), (-1, 2), (6, 0), (6, 6), (6, 8), (float("nan"), 2)):
+        for l, a in ((0, 2), (-1, 2), (6, -1), (6, 6), (6, 8), (float("nan"), 2)):
             with self.subTest(l=l, a=a), self.assertRaises(ValueError):
                 analisar_caso(l, a, ())
         for x in (-1, 7):
@@ -258,7 +258,7 @@ class CasosDeBorda(unittest.TestCase):
             ("livre", 2, None, "Informe a posição do pino B"),
             ("esquerda", 2, 5, "pino B deve ficar em x = L"),
             ("direita", 2, 1, "pino B deve ficar em x = 0"),
-            ("direita", 6, 0, "rolete A deve ficar no interior"),
+            ("direita", 0, 0, "posições distintas"),
             ("invalida", 2, 0, "configuração de apoios válida"),
         )
         for modo, a, b, mensagem in casos:

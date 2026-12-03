@@ -45,8 +45,6 @@ def _posicao_pino(dados, comprimento, apoio_a):
         raise ValueError("O pino B deve ficar entre 0 e L.")
     if apoio_a == apoio_b:
         raise ValueError("O rolete A e o pino B devem ficar em posições distintas.")
-    if modo != "livre" and not 0 < apoio_a < comprimento:
-        raise ValueError("No modo balanço, o rolete A deve ficar no interior da viga (0 < x_A < L).")
     if modo == "esquerda" and apoio_b != comprimento:
         raise ValueError("No balanço à esquerda, o pino B deve ficar em x = L.")
     if modo == "direita" and apoio_b != 0:

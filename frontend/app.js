@@ -86,8 +86,8 @@ function sincronizarApoios() {
   if (modo === "esquerda") apoioB.value = comprimento.value;
   if (modo === "direita") apoioB.value = "0";
   const ajuda = {
-    esquerda: "O pino B fica em x = L. Posicione o rolete A no interior da viga.",
-    direita: "O pino B fica em x = 0. Posicione o rolete A no interior da viga.",
+    esquerda: "O pino B fica em x = L. O rolete A pode ficar em 0 ≤ x < L.",
+    direita: "O pino B fica em x = 0. O rolete A pode ficar em 0 < x ≤ L.",
     livre: "Escolha uma posição entre 0 e L para cada apoio. As posições devem ser distintas.",
   };
   obter("ajuda-apoios").textContent = ajuda[modo];
@@ -111,9 +111,6 @@ function validarGeometria() {
   } else if (a === b) {
     mensagem = "O rolete A e o pino B devem ficar em posições distintas.";
     invalidos = apoioB.readOnly ? [apoioA] : [apoioA, apoioB];
-  } else if (apoioB.readOnly && (a === 0 || a === l)) {
-    mensagem = "No modo balanço, o rolete A deve ficar no interior da viga (0 < x_A < L).";
-    invalidos = [apoioA];
   }
 
   for (const campo of [comprimento, apoioA, apoioB]) {

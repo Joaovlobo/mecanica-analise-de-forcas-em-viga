@@ -42,7 +42,7 @@ A branch `gh-pages` reúne os arquivos publicados na raiz. O site carrega o moto
 
 ## Convenções adotadas
 
-- **Posições dos apoios.** Com balanço à esquerda, $x_B=L$. Com balanço à direita, $x_B=0$. Nos dois casos, $0<x_A<L$. Em posições livres, A e B podem ocupar qualquer ponto de $0$ a $L$, desde que tenham posições distintas.
+- **Posições dos apoios.** No modo balanço à esquerda, $x_B=L$ e $0\leq x_A<L$. No modo balanço à direita, $x_B=0$ e $0<x_A\leq L$. Quando A e B ocupam as duas pontas, a viga fica biapoiada, com balanço de comprimento zero. Em posições livres, A e B podem ocupar qualquer ponto de $0$ a $L$, desde que tenham posições distintas.
 - **Equilíbrio externo.** Forças ascendentes e momentos anti-horários são positivos. As cargas $P_i$ têm intensidade positiva em kN e apontam para baixo. As reações $R_A$ e $R_B$ são assinadas. A reação horizontal do pino é zero para esse carregamento.
 - **Método das seções.** $V>0$ aponta para baixo na face direita do corte. $M>0$ produz concavidade para cima e comprime a fibra superior.
 - **Cargas distribuídas.** O peso próprio é um valor uniforme de 0 a $L$. Cada carga $w$ adicional atua para baixo em um trecho com $0\leq\text{início}<\text{fim}\leq L$. Nas sobreposições, as intensidades se somam. No equilíbrio global, a resultante de cada carga uniforme é o produto da intensidade pelo comprimento carregado, aplicado no centro do trecho.
