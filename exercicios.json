@@ -1,0 +1,20 @@
+[
+  {
+    "comprimento": 6,
+    "apoio_a": 2,
+    "cargas": [
+      {"x": 0.5, "intensidade": 4},
+      {"x": 4, "intensidade": 20}
+    ],
+    "secao": {"tipo": "retangular", "b": 80, "h": 120}
+  },
+  {
+    "comprimento": 5,
+    "apoio_a": 2,
+    "cargas": [
+      {"x": 0, "intensidade": 12},
+      {"x": 4, "intensidade": 9}
+    ],
+    "secao": {"tipo": "circular", "d": 120}
+  }
+]
