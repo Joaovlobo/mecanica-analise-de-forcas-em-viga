@@ -7,7 +7,7 @@ Usamos fsum para somar parcelas com menor erro de arredondamento.
 
 from math import fsum, isclose, isfinite
 
-
+# Esta função recebe a posição x e a intensidade P de uma carga aplicada em um ponto.
 def _carga_concentrada(posicao, intensidade):
     """Valida uma força vertical para baixo, informada como magnitude positiva."""
     if not isfinite(posicao):
@@ -16,7 +16,7 @@ def _carga_concentrada(posicao, intensidade):
         raise ValueError("A intensidade de cada carga deve ser maior que zero.")
     return {"x": posicao, "intensidade": intensidade}
 
-
+# Esta função recebe as duas pontas da faixa e a intensidade uniforme w.
 def _carga_distribuida(inicio, fim, intensidade):
     """Valida a faixa e a intensidade constante de um carregamento retangular."""
     if not (isfinite(inicio) and isfinite(fim) and 0 <= inicio < fim):
@@ -25,7 +25,7 @@ def _carga_distribuida(inicio, fim, intensidade):
         raise ValueError("A intensidade w da carga distribuída deve ser maior que zero.")
     return {"inicio": inicio, "fim": fim, "intensidade": intensidade}
 
-
+# Aqui determinamos a posição x do pino B a partir da configuração escolhida.
 def _posicao_pino(dados, comprimento, apoio_a):
     """Resolve a posição de B e confere as condições de contorno."""
     # Com balanço à esquerda, o pino fica na ponta direita da viga.
@@ -54,7 +54,7 @@ def _posicao_pino(dados, comprimento, apoio_a):
         raise ValueError("No balanço à direita, o pino B deve ficar em x = 0.")
     return apoio_b
 
-
+# Esta função recebe o dicionário do formulário e monta os dados da viga para as contas.
 def preparar_viga(dados):
     """Valida a entrada e organiza a geometria e os carregamentos em um dicionário."""
     cargas_concentradas = []
@@ -98,7 +98,8 @@ def preparar_viga(dados):
         "cargas_distribuidas": cargas_distribuidas,
     }
 
-
+# Como encontramos as reações dos apoios
+# Preparamos as forças que entram nas equações de equilíbrio da viga inteira.
 def cargas_para_equilibrio(viga):
     """Reúne forças pontuais e resultantes das cargas distribuídas."""
     # Montamos uma lista só para o equilíbrio da viga inteira. As faixas originais
@@ -112,7 +113,7 @@ def cargas_para_equilibrio(viga):
         cargas.append(_carga_concentrada(posicao_resultante, forca_resultante))
     return cargas
 
-
+# Recebemos os dois apoios e as forças equivalentes para calcular R_A e R_B.
 def calcular_reacoes(apoio_a, apoio_b, cargas_equivalentes):
     """Obtém as reações verticais pelo equilíbrio de momentos em A e em B."""
     braco_entre_apoios = apoio_b - apoio_a
@@ -134,7 +135,8 @@ def calcular_reacoes(apoio_a, apoio_b, cargas_equivalentes):
     reacao_a = momentos_em_b / braco_entre_apoios
     return {"ra": reacao_a, "rb": reacao_b}
 
-
+# Como isolamos um lado do corte
+# Para cada faixa, vamos achar a parte dela que pertence ao pedaço de viga isolado no corte.
 def _parcelas_distribuidas(cargas_distribuidas, posicao_corte, lado_esquerdo):
     """Encontra a força e o braço de cada parcela no lado isolado."""
     parcelas = []
@@ -160,6 +162,7 @@ def _parcelas_distribuidas(cargas_distribuidas, posicao_corte, lado_esquerdo):
     return parcelas
 
 
+# Calculamos o momento fletor em uma posição que separa dois trechos ou fica na ponta da viga.
 def _momento_na_fronteira(posicao_corte, forcas_pontuais, cargas_distribuidas, lado_esquerdo):
     """Soma os momentos das forças externas do lado isolado em torno do corte."""
     # Uma força aplicada no próprio corte tem braço zero. Para as demais,
@@ -180,6 +183,7 @@ def _momento_na_fronteira(posicao_corte, forcas_pontuais, cargas_distribuidas, l
     return fsum(parcelas)
 
 
+# Calculamos V logo após o início e logo antes do fim de cada trecho, isolando o lado da ponta livre.
 def _cortantes_no_trecho(inicio, fim, forcas_pontuais, cargas_distribuidas, lado_esquerdo):
     """Obtém V logo após o início e logo antes do fim do trecho."""
     # Lemos as duas pontas como se o corte estivesse um pouco para dentro do trecho.
@@ -198,10 +202,12 @@ def _cortantes_no_trecho(inicio, fim, forcas_pontuais, cargas_distribuidas, lado
         # A parte de cada carga distribuída que entra na soma depende da posição do corte.
         parcelas = _parcelas_distribuidas(cargas_distribuidas, posicao_corte, lado_esquerdo)
         forcas_distribuidas = [forca for forca, _ in parcelas]
+        # soma as forcas verticais do lado isolado, com sinal positivo para cima e negativo para baixo.
         cortantes.append(sinal * fsum(forcas_do_lado + forcas_distribuidas))
     return cortantes[0], cortantes[1]
 
 
+# Usamos a geometria, as cargas e as reações para obter V e M ao longo da viga.
 def calcular_trechos(viga, reacoes):
     """Aplica o método das seções entre posições consecutivas da viga.
 
@@ -225,7 +231,10 @@ def calcular_trechos(viga, reacoes):
 
     # Nos balanços, isolamos o lado da ponta livre. Entre os apoios, ficamos
     # com o lado do balanço mais curto para reduzir cancelamentos na soma.
+    # Ordenamos os apoios pela coordenada, independentemente de qual deles se chama A ou B.
     apoio_esquerdo, apoio_direito = sorted((viga["apoio_a"], viga["apoio_b"]))
+    # Comparamos os comprimentos dos balanços. À esquerda é x do primeiro apoio e à direita é L
+    # menos x do último.
     if apoio_esquerdo >= viga["comprimento"] - apoio_direito:
         troca_de_lado = apoio_esquerdo
     else:
@@ -303,6 +312,7 @@ def _selecionar_extremos(candidatos):
     return extremos[0], extremos[1]
 
 
+# Buscamos os candidatos a maior e menor cortante de toda a viga.
 def extremos_cortante(trechos):
     """Compara patamares e limites dos trechos inclinados do cortante."""
     candidatos = []
@@ -355,6 +365,7 @@ def extremos_momento(trechos):
     return _selecionar_extremos(candidatos)
 
 
+# Procuramos onde V vale zero e em quais fronteiras ele muda de sinal de uma vez.
 def zeros_e_saltos(trechos):
     """Encontra onde V é zero e onde ele muda de sinal por um salto."""
     zeros = []
