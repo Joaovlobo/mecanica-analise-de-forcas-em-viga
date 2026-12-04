@@ -1,6 +1,6 @@
 # Validação analítica
 
-Os dois exercícios usam a viga com balanço à esquerda, rolete A no interior e pino B na extremidade direita. O procedimento começa pelo diagrama de corpo livre, aplica o equilíbrio global e depois resolve os cortes e a flexão. [Tema 6](images/tema.png), [Aula 02, pp. 9–12 e 20–27](aulas/Aula%2002_Equil%C3%ADbrio%20dos%20corpos%20r%C3%ADgidos.pdf), [Aula 10, pp. 4–10](aulas/Aula%2010_Flex%C3%A3o.pdf).
+Os dois exercícios usam a viga com balanço à esquerda, rolete A no interior e pino B na extremidade direita. O procedimento começa pelo diagrama de corpo livre, aplica o equilíbrio global e depois resolve os cortes e a flexão. [Aula 10, pp. 4–10](aulas/Aula%2010_Flex%C3%A3o.pdf).
 
 Em ambos os casos, $x$ cresce da ponta livre para B e é medido em metros. Forças verticais positivas são ascendentes e momentos externos positivos são anti-horários. Ao isolar o corpo à esquerda de um corte, $V>0$ aponta para baixo na face do corte e $M>0$ produz concavidade para cima. O momento é contínuo nas posições das forças concentradas.
 
