@@ -17,6 +17,8 @@ def descrever_locais(locais):
         inicio = formatar_numero(local["inicio"])
         fim = formatar_numero(local["fim"])
         limites = local["limites"]
+        # Num ponto de salto, indicamos de qual lado veio o valor. Num patamar,
+        # usamos < quando o valor vale só no interior do intervalo.
         if local["inicio"] == local["fim"]:
             lado = f" (limite à {limites})" if limites in ("esquerda", "direita") else ""
             rotulos.append(f"x = {inicio} m{lado}")
@@ -33,6 +35,8 @@ def _linhas_equilibrio(viga, reacoes, cargas_equivalentes):
     apoio_b = formatar_numero(viga["apoio_b"])
     distribuidas = viga["cargas_distribuidas"]
 
+    # Montamos os termos de cada equação como na resolução no papel.
+    # A soma de forças usa só P. As somas de momentos usam P vezes o braço com sinal.
     termos_das_cargas = []
     termos_em_a = []
     termos_em_b = []
@@ -54,6 +58,8 @@ def _linhas_equilibrio(viga, reacoes, cargas_equivalentes):
         equilibrio.append(
             "No equilíbrio global, cada carga uniforme equivale a P = w·(fim − início) no centro do trecho."
         )
+        # A lista tem primeiro as cargas pontuais e depois as resultantes das faixas,
+        # na mesma ordem em que as faixas aparecem na viga.
         equivalentes_distribuidas = cargas_equivalentes[len(viga["cargas_concentradas"]):]
         for carga, equivalente in zip(distribuidas, equivalentes_distribuidas):
             intensidade = formatar_numero(carga["intensidade"])
@@ -63,6 +69,8 @@ def _linhas_equilibrio(viga, reacoes, cargas_equivalentes):
                 f"{carga['nome']} · P = {intensidade}·({fim} − {inicio}) "
                 f"= {formatar_numero(equivalente['intensidade'])} kN em x = {formatar_numero(equivalente['x'])} m."
             )
+    # Depois de mostrar como cada reação saiu da soma de momentos, substituímos
+    # as duas na soma de forças verticais para apresentar a conferência do equilíbrio.
     equilibrio.extend([
         "ΣM_A = R_B·(x_B − x_A) − Σ[Pᵢ·(xᵢ − x_A)] = 0",
         f"R_B = ({momentos_para_reacao_b}) / ({apoio_b} − {apoio_a}) = {reacao_b} kN",
@@ -87,6 +95,8 @@ def _linhas_cortes(viga, trechos):
     for trecho in trechos:
         inicio = formatar_numero(trecho["inicio"])
         fim = formatar_numero(trecho["fim"])
+        # A distância usada nas fórmulas começa em zero no início de cada trecho.
+        # Sem w, V fica constante e M varia com inclinação igual a V.
         distancia_desde_inicio = f"(x − {inicio})"
         expressao_v = formatar_numero(trecho["cortante"])
         expressao_m = f"{formatar_numero(trecho['momento_inicio'])} + ({expressao_v})·{distancia_desde_inicio}"
@@ -124,6 +134,8 @@ def _linhas_extremos(resultado):
 
 
 def _linhas_geometria(dimensoes_secao, propriedades_secao):
+    # Escolhemos como escrever as fórmulas de I e c para cada formato.
+    # Os resultados numéricos já vieram do cálculo das propriedades da seção.
     if dimensoes_secao["tipo"] == "quadrada":
         lado = formatar_numero(dimensoes_secao["a"])
         formula_inercia = f"a⁴/12 = {lado}⁴/12"
@@ -156,6 +168,8 @@ def _linhas_flexao(resultado):
     distancia = formatar_numero(propriedades_secao["c"])
     flexao = ["σ(y) = −My/I, com y positivo acima da LN. 1 kN·m = 10⁶ N·mm e 1 N/mm² = 1 MPa."]
     for critica in resultado["tensoes"]:
+        # Primeiro mostramos o módulo da tensão máxima. Depois, mostramos os sinais
+        # no topo e na base para identificar onde há tração e compressão.
         momento = formatar_numero(critica["momento"])
         flexao.append(
             f"Em {descrever_locais(critica['locais'])}, M = {momento} kN·m "

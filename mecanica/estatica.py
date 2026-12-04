@@ -28,6 +28,8 @@ def _carga_distribuida(inicio, fim, intensidade):
 
 def _posicao_pino(dados, comprimento, apoio_a):
     """Resolve a posição de B e confere as condições de contorno."""
+    # Com balanço à esquerda, o pino fica na ponta direita da viga.
+    # Com balanço à direita, ele fica na ponta esquerda. No modo livre, usamos o x informado.
     apoio_b = dados.get("apoio_b")
     modo = dados.get("configuracao")
     if modo is None:
@@ -43,6 +45,7 @@ def _posicao_pino(dados, comprimento, apoio_a):
         raise ValueError("O rolete A deve ficar entre 0 e L.")
     if not 0 <= apoio_b <= comprimento:
         raise ValueError("O pino B deve ficar entre 0 e L.")
+    # Se os apoios coincidirem, o braço entre eles será zero e não dá para isolar as reações.
     if apoio_a == apoio_b:
         raise ValueError("O rolete A e o pino B devem ficar em posições distintas.")
     if modo == "esquerda" and apoio_b != comprimento:
@@ -70,6 +73,7 @@ def preparar_viga(dados):
         raise ValueError("O comprimento L deve ser maior que zero.")
     apoio_b = _posicao_pino(dados, comprimento, apoio_a)
 
+    # Com o comprimento já validado, conferimos se todas as cargas cabem na viga.
     for numero, carga in enumerate(cargas_concentradas, 1):
         if not 0 <= carga["x"] <= comprimento:
             raise ValueError(f"A carga P{numero} deve ficar entre 0 e L.")
@@ -97,10 +101,12 @@ def preparar_viga(dados):
 
 def cargas_para_equilibrio(viga):
     """Reúne forças pontuais e resultantes das cargas distribuídas."""
+    # Montamos uma lista só para o equilíbrio da viga inteira. As faixas originais
+    # continuam disponíveis para quando fizermos um corte dentro de uma delas.
     cargas = list(viga["cargas_concentradas"])
     for faixa in viga["cargas_distribuidas"]:
         comprimento_carregado = faixa["fim"] - faixa["inicio"]
-        # A resultante é a área do retângulo de carga e age no centro dele.
+        # A área do retângulo dá a força em kN (kN/m × m). Ela age no centro da faixa.
         posicao_resultante = faixa["inicio"] + comprimento_carregado / 2
         forca_resultante = faixa["intensidade"] * comprimento_carregado
         cargas.append(_carga_concentrada(posicao_resultante, forca_resultante))
@@ -111,14 +117,16 @@ def calcular_reacoes(apoio_a, apoio_b, cargas_equivalentes):
     """Obtém as reações verticais pelo equilíbrio de momentos em A e em B."""
     braco_entre_apoios = apoio_b - apoio_a
 
-    # Use braços com sinal. Tomar momentos em A elimina a reação em A.
+    # Tomamos momentos em A porque ali R_A tem braço zero. Os braços têm sinal
+    # para indicar de que lado de A cada força é aplicada.
     # ΣM_A = R_B·(x_B − x_A) − Σ[P_i·(x_i − x_A)] = 0.
     momentos_em_a = fsum(
         carga["intensidade"] * (carga["x"] - apoio_a) for carga in cargas_equivalentes
     )
     reacao_b = momentos_em_a / braco_entre_apoios
 
-    # Momentos em B eliminam R_B e ajudam a evitar cancelamento numérico.
+    # Repetimos a ideia em B, onde R_B tem braço zero. Assim calculamos R_A
+    # diretamente, sem precisar subtrair R_B da soma das cargas.
     # ΣM_B = −R_A·(x_B − x_A) + Σ[P_i·(x_B − x_i)] = 0.
     momentos_em_b = fsum(
         carga["intensidade"] * (apoio_b - carga["x"]) for carga in cargas_equivalentes
@@ -133,6 +141,8 @@ def _parcelas_distribuidas(cargas_distribuidas, posicao_corte, lado_esquerdo):
     for faixa in cargas_distribuidas:
         inicio = faixa["inicio"]
         fim = faixa["fim"]
+        # À esquerda, o corte pode encurtar o fim da faixa. À direita, encurta o início.
+        # A distância é medida até a borda da faixa que fica mais perto do corte.
         if lado_esquerdo:
             fim = min(fim, posicao_corte)
             distancia_ate_faixa = posicao_corte - fim
@@ -140,7 +150,8 @@ def _parcelas_distribuidas(cargas_distribuidas, posicao_corte, lado_esquerdo):
             inicio = max(inicio, posicao_corte)
             distancia_ate_faixa = inicio - posicao_corte
 
-        # Se o corte cruza uma faixa, só a parte do lado isolado entra na soma.
+        # Se ainda sobrou carga desse lado, colocamos a resultante no meio da parte
+        # que restou. O sinal negativo indica que ela aponta para baixo.
         if inicio < fim:
             comprimento_carregado = fim - inicio
             forca_vertical = -faixa["intensidade"] * comprimento_carregado
@@ -151,6 +162,8 @@ def _parcelas_distribuidas(cargas_distribuidas, posicao_corte, lado_esquerdo):
 
 def _momento_na_fronteira(posicao_corte, forcas_pontuais, cargas_distribuidas, lado_esquerdo):
     """Soma os momentos das forças externas do lado isolado em torno do corte."""
+    # Uma força aplicada no próprio corte tem braço zero. Para as demais,
+    # multiplicamos a força com sinal pela distância até o corte.
     if lado_esquerdo:
         parcelas = [
             forca * (posicao_corte - posicao)
@@ -169,7 +182,9 @@ def _momento_na_fronteira(posicao_corte, forcas_pontuais, cargas_distribuidas, l
 
 def _cortantes_no_trecho(inicio, fim, forcas_pontuais, cargas_distribuidas, lado_esquerdo):
     """Obtém V logo após o início e logo antes do fim do trecho."""
-    # Um corte interno inclui as forças pontuais na fronteira do lado isolado.
+    # Lemos as duas pontas como se o corte estivesse um pouco para dentro do trecho.
+    # Por isso o lado esquerdo inclui as forças no início, e o direito inclui as do fim.
+    # O sinal muda com o lado escolhido para seguir a mesma convenção de V no diagrama.
     if lado_esquerdo:
         forcas_do_lado = [forca for posicao, forca in forcas_pontuais if posicao <= inicio]
         sinal = 1
@@ -179,6 +194,8 @@ def _cortantes_no_trecho(inicio, fim, forcas_pontuais, cargas_distribuidas, lado
 
     cortantes = []
     for posicao_corte in (inicio, fim):
+        # As forças pontuais do lado isolado são as mesmas nas duas leituras.
+        # A parte de cada carga distribuída que entra na soma depende da posição do corte.
         parcelas = _parcelas_distribuidas(cargas_distribuidas, posicao_corte, lado_esquerdo)
         forcas_distribuidas = [forca for forca, _ in parcelas]
         cortantes.append(sinal * fsum(forcas_do_lado + forcas_distribuidas))
@@ -191,28 +208,31 @@ def calcular_trechos(viga, reacoes):
     Com força para cima positiva, V = ΣF_y no corte pelo lado esquerdo
     e V = −ΣF_y pelo direito. M positivo produz concavidade para cima.
     """
-    # No diagrama de corpo livre, cada força pontual é um par (x, F_y).
+    # No diagrama de corpo livre, guardamos cada força pontual como (x, F_y).
+    # As cargas entram com sinal negativo e as reações com o sinal do equilíbrio global.
     forcas_pontuais = [(carga["x"], -carga["intensidade"]) for carga in viga["cargas_concentradas"]]
     forcas_pontuais.append((viga["apoio_a"], reacoes["ra"]))
     forcas_pontuais.append((viga["apoio_b"], reacoes["rb"]))
     cargas_distribuidas = viga["cargas_distribuidas"]
 
-    # Cada força pontual, apoio e limite de faixa pode mudar a expressão de V e M.
+    # Separamos a viga onde uma força pontual pode causar um salto em V ou onde
+    # começa ou termina uma carga distribuída. O conjunto evita repetir posições.
     fronteiras = {0.0, viga["comprimento"]}
     fronteiras.update(posicao for posicao, _ in forcas_pontuais)
     for faixa in cargas_distribuidas:
         fronteiras.update((faixa["inicio"], faixa["fim"]))
     posicoes = sorted(fronteiras)
 
-    # Nos balanços, escolha o lado que contém apenas cargas. Dentro do vão,
-    # escolha o balanço mais curto para reduzir subtrações de forças grandes.
+    # Nos balanços, isolamos o lado da ponta livre. Entre os apoios, ficamos
+    # com o lado do balanço mais curto para reduzir cancelamentos na soma.
     apoio_esquerdo, apoio_direito = sorted((viga["apoio_a"], viga["apoio_b"]))
     if apoio_esquerdo >= viga["comprimento"] - apoio_direito:
         troca_de_lado = apoio_esquerdo
     else:
         troca_de_lado = apoio_direito
 
-    # M é contínuo em cada fronteira, mesmo onde V sofre um salto.
+    # Uma força pontual pode causar um salto em V, mas tem braço zero no próprio
+    # ponto de aplicação. Assim, guardamos um único valor de M para cada fronteira.
     momentos_nas_fronteiras = []
     for posicao in posicoes:
         lado_esquerdo = posicao <= apoio_esquerdo or posicao < troca_de_lado
@@ -220,6 +240,8 @@ def calcular_trechos(viga, reacoes):
         momentos_nas_fronteiras.append(momento)
 
     trechos = []
+    # Cada par de posições vizinhas forma um trecho. As fronteiras já foram
+    # escolhidas para que a intensidade total w seja constante dentro dele.
     for indice, (inicio, fim) in enumerate(zip(posicoes, posicoes[1:])):
         cortante_inicio, cortante_fim = _cortantes_no_trecho(
             inicio, fim, forcas_pontuais, cargas_distribuidas, lado_esquerdo=inicio < troca_de_lado,
@@ -229,7 +251,9 @@ def calcular_trechos(viga, reacoes):
             faixa["intensidade"] for faixa in cargas_distribuidas
             if faixa["inicio"] <= inicio and fim <= faixa["fim"]
         )
-        # Com s = x − início, V = V_início − w·s e M = M_início + V_início·s − w·s²/2.
+        # A uma distância s do início, a carga w·s diminui V. A variação de M
+        # é a área com sinal sob o diagrama de V nesse pedaço.
+        # V = V_início − w·s e M = M_início + V_início·s − w·s²/2.
         trechos.append({
             "inicio": inicio,
             "fim": fim,
@@ -255,8 +279,8 @@ def _unir_locais(locais):
             unidos.append(local)
             continue
 
-        # Preserve os limites do intervalo. Em um ponto, dois lados
-        # coincidentes podem ser descritos como um único valor.
+        # Mantemos a indicação dos limites do intervalo. Se o mesmo valor for
+        # atingido dos dois lados de um ponto, podemos marcar os dois juntos.
         anterior = unidos[-1]
         if anterior["inicio"] < anterior["fim"] or anterior == local:
             limites = anterior["limites"]
@@ -285,9 +309,10 @@ def extremos_cortante(trechos):
     for trecho in trechos:
         inicio, fim = trecho["inicio"], trecho["fim"]
         if trecho["w"] == 0:
+            # Sem carga distribuída nesse trecho, V fica constante no interior.
             candidatos.append((trecho["cortante"], _local(inicio, fim, "interior")))
         else:
-            # V é linear sob carga uniforme. Os extremos ficam nas pontas do trecho.
+            # Como V é linear, basta olhar as pontas pelo lado de dentro do trecho.
             candidatos.append((trecho["cortante"], _local(inicio, inicio, "direita")))
             candidatos.append((trecho["cortante_fim"], _local(fim, fim, "esquerda")))
     return _selecionar_extremos(candidatos)
@@ -311,15 +336,20 @@ def extremos_momento(trechos):
         momento_inicio = trecho["momento_inicio"]
         candidatos.append((momento_inicio, _local(inicio, inicio)))
 
+        # Como dM/dx = V, o momento pode ter um extremo dentro do trecho
+        # quando V passa de positivo para negativo.
         posicao_zero = zero_interno(trecho)
         if posicao_zero is not None:
-            # ΔM é a área assinada do triângulo do DEC até o zero de V.
+            # Até o zero de V, a área sob o diagrama é um triângulo cuja altura
+            # é V no início. Somamos essa área ao momento inicial para obter M no zero.
             variacao_momento = (posicao_zero - inicio) * (trecho["cortante"] / 2)
             momento_no_zero = fsum((momento_inicio, variacao_momento))
             candidatos.append((momento_no_zero, _local(posicao_zero, posicao_zero)))
         if trecho["w"] == 0 and trecho["cortante"] == 0:
+            # Com V igual a zero ao longo do trecho, a inclinação de M é zero em todo ele.
             candidatos.append((momento_inicio, _local(inicio, fim)))
 
+    # Já contamos o início de todos os trechos. Falta a ponta direita da viga.
     ultimo = trechos[-1]
     candidatos.append((ultimo["momento_fim"], _local(ultimo["fim"], ultimo["fim"])))
     return _selecionar_extremos(candidatos)
@@ -338,6 +368,7 @@ def zeros_e_saltos(trechos):
         posicao_zero = zero_interno(trecho)
         if posicao_zero is not None:
             zeros.append(_local(posicao_zero, posicao_zero))
+        # Em uma fronteira com salto, V pode valer zero só de um dos lados.
         if trecho["cortante"] == 0:
             zeros.append(_local(inicio, inicio, "direita"))
         if trecho["cortante_fim"] == 0:
@@ -347,6 +378,7 @@ def zeros_e_saltos(trechos):
     for esquerda, direita in zip(trechos, trechos[1:]):
         antes = esquerda["cortante_fim"]
         depois = direita["cortante"]
+        # Se os limites têm sinais opostos, o salto atravessa o eixo de V.
         if antes < 0 < depois or depois < 0 < antes:
             saltos.append(direita["inicio"])
     return _unir_locais(zeros), tuple(saltos)
