@@ -82,7 +82,7 @@ Os dados e os resultados são dicionários, ou seja, valores organizados por nom
 | 1 · Seção retangular | +15,5 | +8,5 | +17 | 88,54 MPa em $x=4$ m |
 | 2 · Seção circular maciça | +23 | −2 | −24 | 141,47 MPa em $x=2$ m, sobre o apoio A |
 
-O momento crítico é o momento de maior módulo. As soluções detalhadas, as posições dos extremos e os erros relativos estão no relatório de validação. [Validação analítica](VALIDACAO_ANALITICA.md)
+O momento crítico é o momento de maior módulo. As soluções detalhadas, as posições dos extremos e os erros relativos estão no relatório de validação. [Validação analítica (PDF)](VALIDACAO_ANALITICA.pdf)
 
 ```bash
 uv run python -m unittest discover -s tests -v
